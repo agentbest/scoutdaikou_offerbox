@@ -130,10 +130,15 @@ function foot() {
         <a href="/media/">記事トップ</a>
         ${GROUP_NAV.map(([k, , full]) => `<a href="/media/category/${k}/">${esc(full)}</a>`).join('\n        ')}
         <a href="/media/search/">記事を探す</a>
+        <a href="/media/all/">記事一覧</a>
         <a href="/">OfferBox運用代行（完全成果報酬型）</a>
         <a href="${CTA_URL}" data-cta="footer">お問い合わせ</a>
         <a href="https://www.agent-best.net/" target="_blank" rel="noopener">運営会社</a>
       </div>
+    </div>
+    <div class="foot-links" style="margin-top:18px;font-size:.82rem">
+      <a href="/media/all/">記事一覧（すべての記事）</a>
+      ${GROUP_NAV.map(([k, short]) => `<a href="/media/all/${k}/">記事一覧：${esc(short)}</a>`).join('\n      ')}
     </div>
     <div class="foot-links" style="margin-top:22px;font-size:.82rem">
       <a href="https://saiyo-media.agent-best.net/" target="_blank" rel="noopener">求人広告代理店 ↗</a>

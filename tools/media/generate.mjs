@@ -543,7 +543,7 @@ for (const g of GROUPS) {
 <main class="mtop ptop">
   <div class="wrap">
     <nav class="ptabs" aria-label="カテゴリ">
-      <a href="/media/" class="on" aria-current="page">すべて</a>${ORDER.map((k) => `<a href="${catUrl(k)}">${esc(G[k].label)}</a>`).join('')}<a href="/media/search/">キーワードで探す</a>
+      <a href="/media/" class="on" aria-current="page">すべて</a>${ORDER.map((k) => `<a href="${catUrl(k)}">${esc(G[k].label)}</a>`).join('')}<a href="/media/search/">キーワードで探す</a><a href="/media/all/">記事一覧</a>
     </nav>
     <section class="mhero">
       <h1>${esc(MEDIA_NAME)}</h1>
@@ -568,6 +568,7 @@ for (const g of GROUPS) {
         <section class="pnew" aria-labelledby="pnew-t">
           <div class="psec__h"><h2 id="pnew-t">新着記事</h2><a class="psec__more" href="/media/search/">記事を探す →</a></div>
           ${pgrid(latest)}
+          <p class="more"><a href="/media/all/">記事一覧（すべての記事）を見る →</a></p>
         </section>
 
         ${ORDER.slice(0, 2).map((k) => groupSec(G[k])).join('\n        ')}
@@ -648,13 +649,78 @@ for (const g of GROUPS) {
   }, body));
 }
 
+/* ---------- 記事一覧（すべての記事） ---------- */
+// 2026-11-29: Search Console の「検出 - インデックス未登録」対策。全記事へどのページからも2クリックで届くようにする。
+// 記事が約2,000本あり1ページに収めると多すぎるので、/media/all/（目次）＋グループ別 /media/all/{group}/ に分ける。
+// グループ別ページへはフッター（全ページ）から直接リンクしている（render.mjs の foot()）。LPの index.html のフッターにも同じリンクあり。
+{
+  const allUrl = (k) => `/media/all/${k}/`;
+  const allNav = `<nav class="allnav" aria-label="記事一覧のグループ">${GROUPS.map((g) => `<a href="${allUrl(g.key)}">${esc(g.label)}</a>`).join('')}</nav>`;
+  const list = (h) => `<ul class="alllist">${(byHub.get(h.slug) ?? []).map((a) => `<li><a href="${artUrl(a)}">${esc(a.title)}</a></li>`).join('')}</ul>`;
+  const n = (h) => (byHub.get(h.slug) ?? []).length;
+  const hubHead = (h, tag) => `<${tag} class="all${tag}" id="${h.slug}"><a href="${hubUrl(h.slug)}">${esc(h.label)}</a><small>${n(h)}本</small></${tag}>`;
+
+  // グループ別
+  for (const g of GROUPS) {
+    const hubs = HUBS.filter((h) => h.group === g.key);
+    const total = hubs.reduce((s, h) => s + n(h), 0);
+    const crumbs = [{ name: MEDIA_NAME, url: '/media/' }, { name: '記事一覧', url: '/media/all/' }, { name: g.label }];
+    const inner = g.key === 'area'
+      ? BLOCKS.map((b) => {
+          const hs = hubs.filter((h) => PREF_BY_SLUG.get(h.pref).block === b.key);
+          return hs.length ? `<h2 class="allh2">${esc(b.label)}</h2>${hs.map((h) => hubHead(h, 'h3') + list(h)).join('')}` : '';
+        }).join('')
+      : hubs.map((h) => hubHead(h, 'h2') + list(h)).join('');
+    const body = `${crumb(crumbs)}
+<main class="wrap listing">
+  <h1>記事一覧：${esc(g.label)}</h1>
+  <p class="lead">「${esc(g.label)}」の記事${total}本を、カテゴリごとにすべて並べています。</p>
+  ${allNav}
+  <p class="count">${hubs.length}カテゴリ／${total}件</p>
+  ${inner}
+  <p class="more"><a href="/media/all/">記事一覧（すべての記事）へ戻る →</a></p>
+  ${ctaBand(g.key, `all-${g.key}`)}
+</main>`;
+    write(`media/all/${g.key}/index.html`, page({
+      title: `記事一覧：${g.label}｜${MEDIA_NAME}`,
+      desc: `${MEDIA_NAME}の「${g.label}」の記事${total}本をカテゴリごとに一覧にしています。`,
+      canonical: SITE + allUrl(g.key),
+      extraJsonLd: [breadcrumbLd(crumbs)],
+    }, body));
+  }
+
+  // 目次
+  const crumbs = [{ name: MEDIA_NAME, url: '/media/' }, { name: '記事一覧' }];
+  const secs = GROUPS.map((g) => {
+    const hubs = HUBS.filter((h) => h.group === g.key);
+    const total = hubs.reduce((s, h) => s + n(h), 0);
+    return `<h2 class="allh2"><a href="${allUrl(g.key)}">${esc(g.label)}</a><small>${hubs.length}カテゴリ・${total}本</small></h2>
+  <ul class="alllist">${hubs.map((h) => `<li><a href="${allUrl(g.key)}#${h.slug}">${esc(h.label)}</a>（${n(h)}本）</li>`).join('')}</ul>
+  <p class="more"><a href="${allUrl(g.key)}">${esc(g.label)}の記事をすべて見る →</a></p>`;
+  }).join('\n  ');
+  const body = `${crumb(crumbs)}
+<main class="wrap listing">
+  <h1>記事一覧（すべての記事）</h1>
+  <p class="lead">${esc(MEDIA_NAME)}の記事${articles.length.toLocaleString('en-US')}本を、グループとカテゴリごとに一覧にしています。各グループのページに全記事のタイトルを並べています。</p>
+  ${allNav}
+  ${secs}
+  ${ctaBand('base', 'all')}
+</main>`;
+  write('media/all/index.html', page({
+    title: `記事一覧（すべての記事）｜${MEDIA_NAME}`,
+    desc: `${MEDIA_NAME}の全記事${articles.length.toLocaleString('en-US')}本の一覧。エリア・業種・採用の課題・スカウト採用・採用テーマのグループとカテゴリごとに並べています。`,
+    canonical: `${SITE}/media/all/`,
+    extraJsonLd: [breadcrumbLd(crumbs)],
+  }, body));
+}
+
 /* ---------- 古くなった生成物の掃除 ---------- */
 // 切り口やハブを入れ替えると、前回まで作っていた記事ディレクトリが取り残される。
 // 残すと sitemap に無いページが公開されたままになるので、ここで消す。
 let removed = 0;
 {
   const keep = new Set([...articles.map((a) => a.slug), ...retiredArts.map((a) => a.slug)]);
-  const reserved = new Set(['hub', 'category', 'search', 'assets', 'img']);
+  const reserved = new Set(['hub', 'category', 'search', 'assets', 'img', 'all']);
   for (const name of readdirSync(OUT, { withFileTypes: true })) {
     if (!name.isDirectory() || reserved.has(name.name) || keep.has(name.name)) continue;
     rmSync(resolve(OUT, name.name), { recursive: true, force: true });
@@ -686,6 +752,8 @@ write('media/assets/media.js', JS);
     { loc: `${SITE}/`, pri: '1.0' },
     { loc: `${SITE}/media/`, pri: '0.9' },
     { loc: `${SITE}/media/search/`, pri: '0.3' },
+    { loc: `${SITE}/media/all/`, pri: '0.5' },
+    ...GROUPS.map((g) => ({ loc: `${SITE}/media/all/${g.key}/`, pri: '0.5' })),
     ...GROUPS.map((g) => ({ loc: SITE + catUrl(g.key), pri: '0.8' })),
     ...HUBS.map((h) => ({ loc: SITE + hubUrl(h.slug), pri: '0.7' })),
     ...articles.map((a) => ({ loc: SITE + artUrl(a), pri: '0.6', lastmod: a.pubDate })),

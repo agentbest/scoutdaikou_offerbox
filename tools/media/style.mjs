@@ -355,6 +355,13 @@ const EXTRA = `
   .ptop .psec__h h2{font-size:1.15rem}
   .pfeat__grid .pcard--lg .pcard__t{font-size:1.02rem}
 }
+/* 記事一覧（/media/all/）… 全記事へ2クリックで届くための素のリスト */
+.allh2{font-size:1.25rem;margin:1.8em 0 .5em;padding:.35em .6em;background:#f3f4f6;border-left:4px solid #1C1C2E}
+.allh3{font-size:1.05rem;margin:1.4em 0 .3em}
+.allh2 small,.allh3 small{font-weight:400;font-size:.8rem;color:var(--ink-faint);margin-left:.4em}
+.alllist{list-style:disc;padding-left:1.3em;margin:.3em 0 1.2em}
+.alllist li{margin:.3em 0;font-size:.92rem;line-height:1.6}
+.allnav{display:flex;flex-wrap:wrap;gap:.4em 1.2em;margin:.6em 0 1.2em;font-size:.9rem}
 `;
 
 export const CSS = `/* /media/assets/media.css … 生成物。tools/media/style.mjs が原本 */
