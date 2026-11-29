@@ -750,6 +750,7 @@ write('media/assets/media.js', JS);
   const now = new Date().toISOString();
   const urls = [
     { loc: `${SITE}/`, pri: '1.0' },
+    { loc: `${SITE}/norikae/`, pri: '0.9' },
     { loc: `${SITE}/media/`, pri: '0.9' },
     { loc: `${SITE}/media/search/`, pri: '0.3' },
     { loc: `${SITE}/media/all/`, pri: '0.5' },
