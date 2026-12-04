@@ -335,6 +335,19 @@
   gtag('js',new Date());
   gtag('config','G-1XXMP8Y1B4');
 </script>
+  <style>
+    .lp-photo {
+      display: block;
+      width: min(calc(100% - 40px), 760px);
+      height: auto;
+      margin: clamp(24px, 4vw, 48px) auto 0;
+      border-radius: 14px;
+    }
+    .lp-photo--hero { width: min(calc(100% - 40px), 920px); }
+    @media (max-width: 600px) {
+      .lp-photo { width: calc(100% - 32px); border-radius: 10px; }
+    }
+  </style>
 </head>
 <body>
 
@@ -377,6 +390,7 @@
         <div class="htile"><div class="n">82<em>%</em></div><div class="l">OfferBoxオファー開封率</div></div>
       </div>
     </div>
+    <img class="lp-photo lp-photo--hero" src="./lp-images/hero.webp" width="1440" height="960" alt="新卒採用のスカウト計画を立てる採用チーム" fetchpriority="high" decoding="async">
   </section>
 
   <!-- PROBLEM -->
@@ -405,6 +419,7 @@
         </div>
       </div>
     </div>
+    <img class="lp-photo" src="./lp-images/detail.webp" width="1200" height="800" alt="採用担当者と大学生の面談" loading="lazy" decoding="async">
   </section>
 
   <!-- SOLUTION -->
@@ -434,6 +449,7 @@
         </div>
       </div>
     </div>
+    <img class="lp-photo" src="./lp-images/context.webp" width="1200" height="800" alt="新卒採用の進捗を確認するチーム" loading="lazy" decoding="async">
   </section>
 
   <!-- OFFERBOX STATS -->
