@@ -26,7 +26,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
 const SPEC_FILE = resolve(HERE, 'image-specs.json');
 const HASH_FILE = resolve(HERE, 'image-hashes.json');
-const TEMPLATE_VERSION = 3;
+const TEMPLATE_VERSION = 4;   // 4: 2026-12-12 色をティールに
 
 const EDGE_CANDIDATES = [
   process.env.EDGE_PATH,
@@ -67,7 +67,7 @@ function html(spec) {
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1200px;height:630px;overflow:hidden}
 body{font-family:"Yu Gothic","YuGothic","Meiryo",sans-serif;font-weight:700;color:#fff;
-  background:linear-gradient(160deg,#1C1C2E 0%,#262642 55%,#2F3150 100%);position:relative}
+  background:linear-gradient(160deg,#062F38 0%,#0A4855 55%,#0B5D6C 100%);position:relative}
 .circle{position:absolute;right:-150px;top:-190px;width:460px;height:460px;border:2px solid ${accent};border-radius:50%;opacity:.85}
 .circle2{position:absolute;right:60px;top:110px;width:120px;height:120px;border:2px solid ${accent};border-radius:50%;opacity:.35}
 .in{position:absolute;left:80px;right:80px;top:84px;bottom:64px;display:flex;flex-direction:column}

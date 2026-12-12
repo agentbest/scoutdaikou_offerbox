@@ -541,22 +541,28 @@ for (const g of GROUPS) {
 
   const body = `${crumb([{ name: 'OfferBox運用代行', url: '/' }, { name: MEDIA_NAME }])}
 <main class="mtop ptop">
-  <div class="wrap">
-    <nav class="ptabs" aria-label="カテゴリ">
-      <a href="/media/" class="on" aria-current="page">すべて</a>${ORDER.map((k) => `<a href="${catUrl(k)}">${esc(G[k].label)}</a>`).join('')}<a href="/media/search/">キーワードで探す</a><a href="/media/all/">記事一覧</a>
-    </nav>
-    <section class="mhero">
-      <h1>${esc(MEDIA_NAME)}</h1>
-      <p class="mhero__lead">知名度でも予算でも大手に及ばない中小・中堅企業が、それでも新卒を採るために何をすればいいのか。都道府県・業種・採用の課題・スカウト採用の切り口で、<strong>${articles.length.toLocaleString('en-US')}本</strong>（${hubCount}カテゴリ）の記事にまとめています。運営は、OfferBox運用代行を完全成果報酬型で提供する株式会社エージェントベストです。</p>
+  <section class="thero">
+    <div class="wrap">
+      <p class="thero__e">OfferBox運用代行の編集部が書く、新卒採用ノウハウ</p>
+      <h1>知名度で大手に及ばなくても、<br><em>新卒を採る</em>ために。</h1>
+      <p class="thero__lead">${esc(MEDIA_NAME)}は、中小・中堅企業のための新卒採用ノウハウメディアです。都道府県・業種・採用の課題・スカウト採用の切り口で、何から手をつければいいかを記事にまとめています。</p>
       <form class="psearch" action="/media/search/" method="get" role="search">
         <input type="search" name="q" placeholder="例：母集団形成、スカウト文面、北海道" aria-label="記事をキーワードで探す">
         <button type="submit" class="btn btn-primary">検索</button>
       </form>
-      <aside class="cta-inline">
-        <p>読んでも自社でどう動くか決めきれないときは、採用人数・時期・体制からスカウトの進め方を一緒に整理します（相談無料・成果が出るまで0円）。</p>
-        <a href="/#entry" data-cta="media-top-hero">無料で相談する</a>
-      </aside>
-    </section>
+      <ul class="thero__stats">
+        <li><b>${articles.length.toLocaleString('en-US')}本</b><span>記事</span></li>
+        <li><b>${hubCount}</b><span>カテゴリ</span></li>
+        <li><b>47</b><span>都道府県</span></li>
+        <li><b>0円</b><span>相談・成果が出るまで</span></li>
+      </ul>
+      <p class="thero__cta"><a href="/#entry" data-cta="media-top-hero">新卒採用を無料で相談する →</a>完全成果報酬・1名20万円（OfferBox運用代行）</p>
+    </div>
+  </section>
+  <div class="wrap">
+    <nav class="ptabs" aria-label="カテゴリ">
+      <a href="/media/" class="on" aria-current="page">すべて</a>${ORDER.map((k) => `<a href="${catUrl(k)}">${esc(G[k].label)}</a>`).join('')}<a href="/media/search/">キーワードで探す</a><a href="/media/all/">記事一覧</a>
+    </nav>
 
     <div class="playout">
       <div class="pmain">

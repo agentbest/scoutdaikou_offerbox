@@ -210,3 +210,9 @@ infra の旧版には Genspark のバッジスクリプト、**他サイトのCl
   5. 複数リポジトリへの一括変更
 - Publicリポジトリ。push前にトークン・APIキーの混入をgrepで確認する。
 - `main` への push = **即本番公開**（GitHub Pages）。
+
+## 2026-12-12 夜 見た目の変更（ハチワレさん「offerboxapp.com/media/ の見た目を変えて」）
+- 色を LP と同じティール（#062F38〜#0B6C7F）に。相談ボタンは LP と同じ赤（#D6362A）。CSS は style.mjs の THEME（BASE・EXTRA の後ろで上書き）。
+- 記事トップは画面いっぱいのティールの帯（見出し・検索・数字4つ・相談ボタン）から始める（generate.mjs の .thero）。
+- アイキャッチの地色もティールに（images.mjs TEMPLATE_VERSION 4）。
+- フッターの scout/green/infra.agent-best.net を saiyo-media の /service/ に張り替えた。

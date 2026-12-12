@@ -364,5 +364,38 @@ const EXTRA = `
 .allnav{display:flex;flex-wrap:wrap;gap:.4em 1.2em;margin:.6em 0 1.2em;font-size:.9rem}
 `;
 
+const THEME = `
+/* ===== 2026-12-12 夜 見た目の変更（ハチワレさん「offerboxapp.com/media/ の見た目を変えて」）
+ * LP（offerboxapp.com）と同じティールに。相談ボタンは LP と同じ赤。トップは画面いっぱいの帯（見出し・検索・数字）から始める。 */
+:root{--head:#0B6C7F;--accent:#0B6C7F;--accent-strong:#095A6A;--navy:#062F38;--teal-soft:#E3F3F6;--cta:#D6362A;--cta-hover:#B22A20}
+.nav{border-bottom:3px solid #0D7E93}
+.btn-primary,.cta-mini,.cta-inline a,.side-cta .btn{background:var(--cta)!important;color:#fff!important}
+.btn-primary:hover,.cta-mini:hover,.cta-inline a:hover,.side-cta .btn:hover{background:var(--cta-hover)!important}
+.body h2{background:var(--teal-soft)}
+.psec__h{background:var(--teal-soft)}
+.allh2{border-left-color:var(--head)}
+.side-cta{background:linear-gradient(140deg,#062F38,#0B6C7F);border-color:#062F38}
+.ptabs a.on{color:var(--head)}
+.pcard__t,.side-rank .t,.side-cats a,.article h1{color:#17262B}
+.thero{background:linear-gradient(120deg,#062F38 0%,#0B6C7F 100%);color:#fff;padding:clamp(40px,6vw,72px) 0 clamp(36px,5vw,56px)}
+.thero .wrap{max-width:var(--maxw)}
+.thero__e{display:inline-block;margin:0;padding:5px 14px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);border-radius:999px;font-size:.8rem;font-weight:700;letter-spacing:.05em}
+.thero h1{color:#fff;font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.3;margin:16px 0 14px;word-break:auto-phrase}
+.thero h1 em{font-style:normal;color:#FFD9A8}
+.thero__lead{max-width:720px;margin:0;color:#E2F1F4;font-size:1rem;line-height:1.95}
+.thero .psearch{max-width:640px;margin-top:24px}
+.thero .psearch input{border:0;padding:14px 16px;border-radius:10px;font-size:1rem}
+.thero .psearch .btn{padding:12px 26px;border-radius:10px}
+.thero__stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:760px;margin:30px 0 0;padding:0;list-style:none}
+.thero__stats li{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:12px 14px}
+.thero__stats b{display:block;font-size:1.45rem;line-height:1.3}
+.thero__stats span{display:block;font-size:.76rem;color:#CDE6EB}
+.thero__cta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:22px;font-size:.88rem;color:#CDE6EB}
+.thero__cta a{display:inline-block;background:var(--cta);color:#fff;font-weight:800;padding:11px 20px;border-radius:999px}
+.thero__cta a:hover{background:var(--cta-hover)}
+.thero + .wrap .ptabs{margin-top:22px}
+@media (max-width:640px){.thero__stats{grid-template-columns:repeat(2,minmax(0,1fr))}.thero .psearch .btn{padding:12px 16px}}
+`;
+
 export const CSS = `/* /media/assets/media.css … 生成物。tools/media/style.mjs が原本 */
-` + BASE + EXTRA;
+` + BASE + EXTRA + THEME;
