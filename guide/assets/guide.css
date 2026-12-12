@@ -1,0 +1,14 @@
+/* /guide/assets/guide.css … 生成物。tools/guide/build.mjs が原本。基本は /media/assets/media.css */
+.body blockquote.rei{margin:1.2em 0 1.8em;padding:1.1rem 1.3rem;border:1px solid #cfe0e4;border-left:4px solid #0B6C7F;border-radius:0 10px 10px 0;background:#f5fafb;color:#24292F}
+.body blockquote.rei p{margin:0 0 .9em}
+.body blockquote.rei p:last-child{margin-bottom:0}
+.gtop .hubgrid{margin-bottom:1em}
+.gcat{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;margin:0 0 2em;padding:0}
+.gcat a{display:block;height:100%;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit}
+.gcat a:hover{border-color:#0B6C7F}
+.gcat b{display:block;color:#17262B;font-size:1.02rem}
+.gcat small{display:block;margin:.1em 0 .4em;color:var(--ink-faint);font-size:.76rem}
+.gcat span{display:block;font-size:.84rem;line-height:1.7;color:#454e59}
+.gsec{font-size:1.2rem;margin:1.8em 0 .7em;color:#17262B}
+@media (max-width:860px){.gcat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.gcat{grid-template-columns:minmax(0,1fr)}}

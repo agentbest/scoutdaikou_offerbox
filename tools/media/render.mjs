@@ -131,6 +131,7 @@ function foot() {
         ${GROUP_NAV.map(([k, , full]) => `<a href="/media/category/${k}/">${esc(full)}</a>`).join('\n        ')}
         <a href="/media/search/">記事を探す</a>
         <a href="/media/all/">記事一覧</a>
+        <a href="/guide/">実務ガイド（職種・学部・月ごとの採用の進め方）</a>
         <a href="/">OfferBox運用代行（完全成果報酬型）</a>
         <a href="${CTA_URL}" data-cta="footer">お問い合わせ</a>
         <a href="https://www.agent-best.net/" target="_blank" rel="noopener">運営会社</a>
@@ -196,7 +197,7 @@ export function ctaBlock(a) {
     <h2 class="consult__lead" id="consult-t">${esc(c.lead)}</h2>
     <ul class="consult__points">${c.points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
   </div>
-  <form class="consult__form" data-consult novalidate data-from="${esc(a.slug)}" data-title="${esc(a.title)}" data-hub="${esc(a.hubLabel)}">
+  <form class="consult__form" data-consult novalidate data-from="${esc(a.slug)}" data-title="${esc(a.title)}" data-hub="${esc(a.hubLabel)}"${a.source ? ` data-source="${esc(a.source)}"` : ''}>
     <div class="cf-row">
       <label><span class="cf-l">会社名<span class="req">必須</span></span><input type="text" name="company" required autocomplete="organization"></label>
       <label><span class="cf-l">お名前<span class="req">必須</span></span><input type="text" name="name" required autocomplete="name"></label>
@@ -336,7 +337,7 @@ export const JS = String.raw`(function(){
       data.append(ENTRY.message,(message||'（相談内容の記入なし）')
         +'\n\nカテゴリ：'+form.getAttribute('data-hub')
         +'\n読んでいた記事：'+form.getAttribute('data-title')+'\n'+location.origin+location.pathname+refLine()
-        +'\n\n---\nお問い合わせ元：'+SOURCE);
+        +'\n\n---\nお問い合わせ元：'+(form.getAttribute('data-source')||SOURCE));
       fetch(FORM_ACTION,{method:'POST',mode:'no-cors',body:data})
         .then(function(){
           form.hidden=true;thanks.hidden=false;

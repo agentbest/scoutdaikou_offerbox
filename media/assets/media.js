@@ -49,7 +49,7 @@
       data.append(ENTRY.message,(message||'（相談内容の記入なし）')
         +'\n\nカテゴリ：'+form.getAttribute('data-hub')
         +'\n読んでいた記事：'+form.getAttribute('data-title')+'\n'+location.origin+location.pathname+refLine()
-        +'\n\n---\nお問い合わせ元：'+SOURCE);
+        +'\n\n---\nお問い合わせ元：'+(form.getAttribute('data-source')||SOURCE));
       fetch(FORM_ACTION,{method:'POST',mode:'no-cors',body:data})
         .then(function(){
           form.hidden=true;thanks.hidden=false;

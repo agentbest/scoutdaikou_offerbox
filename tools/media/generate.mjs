@@ -24,6 +24,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { HUBS, GROUPS, GROUP_LABEL, BLOCKS } from './hubs.mjs';
+import { CATS as GUIDE_CATS } from '../guide/cats.mjs';
 import { PREF_BY_SLUG, BLOCK_LABEL } from './prefectures.mjs';
 import { HUB_POINTS } from './hub-points.mjs';
 import { AREA_ANGLES } from './angles-area.mjs';
@@ -373,6 +374,7 @@ ${closerHtml}`}
   <section class="same-hub"><h2 class="block-title">関連記事<span class="block-sub">${esc(a.hubLabel)}の他の記事</span></h2>
     ${pgrid(related, 'pgrid--rel')}
     <p class="more"><a href="${hubUrl(a.hub)}">${esc(a.hubLabel)}の記事をすべて見る →</a></p>
+    <p class="more"><a href="/guide/">職種・学部・月ごとの進め方は「実務ガイド」へ →</a></p>
   </section>
   ${AUTHOR}
 </main>
@@ -561,7 +563,7 @@ for (const g of GROUPS) {
   </section>
   <div class="wrap">
     <nav class="ptabs" aria-label="カテゴリ">
-      <a href="/media/" class="on" aria-current="page">すべて</a>${ORDER.map((k) => `<a href="${catUrl(k)}">${esc(G[k].label)}</a>`).join('')}<a href="/media/search/">キーワードで探す</a><a href="/media/all/">記事一覧</a>
+      <a href="/media/" class="on" aria-current="page">すべて</a>${ORDER.map((k) => `<a href="${catUrl(k)}">${esc(G[k].label)}</a>`).join('')}<a href="/media/search/">キーワードで探す</a><a href="/media/all/">記事一覧</a><a href="/guide/">実務ガイド</a>
     </nav>
 
     <div class="playout">
@@ -745,6 +747,9 @@ let removed = 0;
 }
 
 /* ---------- 画像の描画指示 ---------- */
+// 実務ガイド（/guide/）の共通OGP。記事ごとには作らず、トップと分類ごとに1枚（ページは tools/guide/build.mjs が作る）
+addImg(ogImg('guide-top'), { title: '新卒採用の「この場合は？」に答える｜1ページ1問の実務ガイド', tag: '実務ガイド', groupLabel: '', group: 'site' });
+for (const c of GUIDE_CATS) addImg(ogImg(`guide-${c.key}`), { title: `${c.name}｜新卒採用の実務ガイド`, tag: '実務ガイド', groupLabel: '', group: 'site' });
 writeFileSync(resolve(HERE, 'image-specs.json'), JSON.stringify(imgSpecs), 'utf8');
 
 /* ---------- CSS ---------- */
@@ -772,7 +777,7 @@ ${urls.map((u) => `<url><loc>${u.loc}</loc><lastmod>${u.lastmod ?? now.slice(0, 
 `;
   writeFileSync(resolve(ROOT, 'sitemap.xml'), xml, 'utf8');
   writeFileSync(resolve(ROOT, 'robots.txt'),
-    `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`, 'utf8');
+    `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\nSitemap: ${SITE}/guide/sitemap.xml\n`, 'utf8');
 }
 
 /* ---------- 自己点検 ---------- */

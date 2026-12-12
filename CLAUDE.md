@@ -216,3 +216,11 @@ infra の旧版には Genspark のバッジスクリプト、**他サイトのCl
 - 記事トップは画面いっぱいのティールの帯（見出し・検索・数字4つ・相談ボタン）から始める（generate.mjs の .thero）。
 - アイキャッチの地色もティールに（images.mjs TEMPLATE_VERSION 4）。
 - フッターの scout/green/infra.agent-best.net を saiyo-media の /service/ に張り替えた。
+
+## 実務ガイド（/guide/）— 2026-12-12 開始（手書きの記事・計画3,000本）
+- 原稿は `_guide/articles/{slug}.md`（1ページ1問）。`guide/` 配下は**すべて生成物。直接編集しない**。
+- 流れ：原稿を書く → `node tools/guide/check.mjs`（NG0・警告0）→ `node tools/guide/build.mjs` → `_guide` と `guide` を commit & push。次に書く記事は `node tools/guide/next.mjs -n 100`。
+- 企画表・執筆の共通指示は agentbest/content-expansion（`offerbox-guide/plan.tsv`・`PROMPT_WRITERS.md`・`HANDOFF-offerbox-guide.md`）。対象名の表 `tools/guide/groups.json` は `py tools/guide/make-groups.py` で企画表から作る。
+- 外枠・記事末フォーム・監修者は `tools/media/render.mjs` の部品を共用。**render.mjs を直したら generate.mjs と build.mjs の両方を回す。** フォームの出どころは `data-source`（実務ガイド）で分ける。
+- 見た目は `/media/assets/media.css` ＋ `/guide/assets/guide.css`（build.mjs が原本）。OGP は分類ごとの共通画像 `media/img/og/guide-*.jpg`（generate.mjs が指示、images.mjs が描く）。
+- sitemap は `/guide/sitemap.xml`（robots.txt に記載）。

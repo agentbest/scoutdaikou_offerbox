@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://offerboxapp.com/sitemap.xml
+Sitemap: https://offerboxapp.com/guide/sitemap.xml
