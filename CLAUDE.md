@@ -224,3 +224,4 @@ infra の旧版には Genspark のバッジスクリプト、**他サイトのCl
 - 外枠・記事末フォーム・監修者は `tools/media/render.mjs` の部品を共用。**render.mjs を直したら generate.mjs と build.mjs の両方を回す。** フォームの出どころは `data-source`（実務ガイド）で分ける。
 - 見た目は `/media/assets/media.css` ＋ `/guide/assets/guide.css`（build.mjs が原本）。OGP は分類ごとの共通画像 `media/img/og/guide-*.jpg`（generate.mjs が指示、images.mjs が描く）。
 - sitemap は `/guide/sitemap.xml`（robots.txt に記載）。
+- **記事ごとの画像（2026-12-26〜）**：`guide/assets/cover/{slug}.webp`（1200×630・イラスト＋タイトル）。build.mjs が有無を見て、記事の冒頭・og:image・Article の image・カード（関連記事・新着・質問・例文の一覧）のサムネイルに使う（無ければ従来どおり分類の共通OGP）。**新しい記事は公開前（build.mjs の前）に `node tools/guide/covers.mjs` で画像を作る**（中で `C:\Users\user\content-expansion\tools\article-art\batch.py` を呼ぶ。同じ内容はスキップ）。流れは 原稿 → check.mjs → covers.mjs → build.mjs → `_guide` と `guide` を commit。

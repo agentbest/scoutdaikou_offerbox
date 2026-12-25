@@ -10,5 +10,9 @@
 .gcat small{display:block;margin:.1em 0 .4em;color:var(--ink-faint);font-size:.76rem}
 .gcat span{display:block;font-size:.84rem;line-height:1.7;color:#454e59}
 .gsec{font-size:1.2rem;margin:1.8em 0 .7em;color:#17262B}
+.gcover{display:block;width:100%;height:auto;aspect-ratio:1200/630;border-radius:12px;margin:12px 0 18px;background:#eef8fb}
+.art-list a.has-thumb{display:grid;grid-template-columns:168px minmax(0,1fr);gap:14px;align-items:start}
+.art-thumb{display:block;width:100%;height:auto;aspect-ratio:1200/630;border-radius:8px;background:#eef8fb}
+@media (max-width:560px){.art-list a.has-thumb{grid-template-columns:112px minmax(0,1fr);gap:10px}}
 @media (max-width:860px){.gcat{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.gcat{grid-template-columns:minmax(0,1fr)}}

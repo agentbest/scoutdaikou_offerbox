@@ -23,6 +23,10 @@ const CSS = `/* /guide/assets/guide.css … 生成物。tools/guide/build.mjs �
 .gcat small{display:block;margin:.1em 0 .4em;color:var(--ink-faint);font-size:.76rem}
 .gcat span{display:block;font-size:.84rem;line-height:1.7;color:#454e59}
 .gsec{font-size:1.2rem;margin:1.8em 0 .7em;color:#17262B}
+.gcover{display:block;width:100%;height:auto;aspect-ratio:1200/630;border-radius:12px;margin:12px 0 18px;background:#eef8fb}
+.art-list a.has-thumb{display:grid;grid-template-columns:168px minmax(0,1fr);gap:14px;align-items:start}
+.art-thumb{display:block;width:100%;height:auto;aspect-ratio:1200/630;border-radius:8px;background:#eef8fb}
+@media (max-width:560px){.art-list a.has-thumb{grid-template-columns:112px minmax(0,1fr);gap:10px}}
 @media (max-width:860px){.gcat{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.gcat{grid-template-columns:minmax(0,1fr)}}
 `;
@@ -40,6 +44,8 @@ const gpage = (o, body) => page(o, body).replace('</head>', '<link rel="styleshe
 const jpDate = (s) => `${s.slice(0, 4)}/${Number(s.slice(5, 7))}/${Number(s.slice(8, 10))}`;
 const og = (k) => `/media/img/og/guide-${k}.jpg`;
 const catUrl = (k) => `/guide/${k}/`;
+// 記事ごとの画像（1200×630 WebP）。content-expansion/tools/article-art で作り guide/assets/cover/{slug}.webp に置く。無い記事は従来どおり（分類の共通OGP・画像なし）
+const coverOf = (slug) => (existsSync(resolve(OUT, 'assets/cover', `${slug}.webp`)) ? `/guide/assets/cover/${slug}.webp` : null);
 
 /* ---------- 読み込み ---------- */
 const ORDER = new Map(Object.keys(GROUPS).map((k, i) => [k, i]));
@@ -53,7 +59,11 @@ const groupBy = (list, f) => { const m = new Map(); for (const x of list) { if (
 const byCat = groupBy(arts, (a) => a.catKey), byPrefix = groupBy(arts, (a) => a.prefix), byAngle = groupBy(arts, (a) => `${a.catKey}/${a.angle}`);
 const liveCats = CATS.filter((c) => byCat.has(c.key));
 
-const acard = (a) => `<li><a href="${artUrl(a.slug)}"><span class="art-title">${esc(a.title)}</span><span class="art-desc">${esc(a.desc)}</span><span class="art-meta"><span class="tag">${esc(CAT_BY_KEY.get(a.catKey).name)}</span><span class="theme">${esc(a.target)}</span></span></a></li>`;
+const acard = (a) => {
+  const txt = `<span class="art-title">${esc(a.title)}</span><span class="art-desc">${esc(a.desc)}</span><span class="art-meta"><span class="tag">${esc(CAT_BY_KEY.get(a.catKey).name)}</span><span class="theme">${esc(a.target)}</span></span>`;
+  const cv = coverOf(a.slug);
+  return cv ? `<li><a class="has-thumb" href="${artUrl(a.slug)}"><img class="art-thumb" src="${cv}" alt="" width="1200" height="630" loading="lazy" decoding="async"><span>${txt}</span></a></li>` : `<li><a href="${artUrl(a.slug)}">${txt}</a></li>`;
+};
 const titles = (list) => `<ul class="alllist">${list.map((a) => `<li><a href="${artUrl(a.slug)}">${esc(a.title)}</a></li>`).join('')}</ul>`;
 const pnav = (on) => `<nav class="pnav" aria-label="分類"><a href="/guide/"${on === '' ? ' class="on"' : ''}>すべて</a>${liveCats.map((c) => `<a href="${catUrl(c.key)}"${on === c.key ? ' class="on"' : ''}>${esc(c.name)}</a>`).join('')}</nav>`;
 const sideCats = (on) => `<ul class="side-cats">${liveCats.map((c) => `<li><a href="${catUrl(c.key)}"${on === c.key ? ' class="on"' : ''}><span>${esc(c.name)}</span><span class="n">${n(byCat.get(c.key).length)}</span></a></li>`).join('')}</ul>`;
@@ -61,6 +71,7 @@ const sideCats = (on) => `<ul class="side-cats">${liveCats.map((c) => `<li><a hr
 /* ---------- 記事 ---------- */
 for (const a of arts) {
   const c = CAT_BY_KEY.get(a.catKey);
+  const cover = coverOf(a.slug);
   const crumbs = [{ name: MEDIA_NAME, url: '/media/' }, { name: '実務ガイド', url: '/guide/' }, { name: c.name, url: catUrl(c.key) }, { name: a.title }];
   // 関連：同じ対象（例：営業職）の次の記事から6本。サイドは同じ切り口の別の対象から5本
   const sib = byPrefix.get(a.prefix), at = sib.indexOf(a);
@@ -76,6 +87,7 @@ for (const a of arts) {
   <h1>${esc(a.title)}</h1>
   <p class="meta"><a class="meta-hub" href="${catUrl(c.key)}${c.by ? '#' + a.prefix : ''}">${esc(c.by ? a.target : c.name)}</a>${c.by ? `<a class="meta-theme" href="${catUrl(c.key)}">${esc(c.name)}</a>` : ''}
     <span class="meta-date">公開日 ${jpDate(a.pubDate)}</span></p>
+  ${cover ? `<img class="gcover" src="${cover}" alt="" width="1200" height="630" decoding="async" fetchpriority="high">` : ''}
   <div class="body">
 ${a.lead}
   </div>
@@ -101,9 +113,9 @@ ${stickyCta(cta)}`;
   const ld = [breadcrumbLd(crumbs), {
     '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.desc, inLanguage: 'ja',
     datePublished: a.pubDate, dateModified: a.updated, mainEntityOfPage: { '@type': 'WebPage', '@id': SITE + artUrl(a.slug) }, url: SITE + artUrl(a.slug),
-    author: AUTHOR_LD, publisher: PUBLISHER_LD, image: SITE + og(c.key), articleSection: c.name }];
+    author: AUTHOR_LD, publisher: PUBLISHER_LD, image: SITE + (cover || og(c.key)), articleSection: c.name }];
   if (a.faq.length) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: a.faq.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) });
-  write(`${a.slug}/index.html`, gpage({ title: `${a.title}｜${MEDIA_NAME}`, desc: a.desc, canonical: SITE + artUrl(a.slug), ogType: 'article', ogImage: og(c.key), extraJsonLd: ld }, body));
+  write(`${a.slug}/index.html`, gpage({ title: `${a.title}｜${MEDIA_NAME}`, desc: a.desc, canonical: SITE + artUrl(a.slug), ogType: 'article', ogImage: cover || og(c.key), extraJsonLd: ld }, body));
 }
 
 /* ---------- 分類ごとの一覧 ---------- */
