@@ -10,7 +10,7 @@ import { CATS, CAT_BY_KEY, GUIDE_NAME } from './cats.mjs';
 
 const OUT = resolve(ROOT, 'guide');
 const FORM_SOURCE = '中小企業採用ラボ 実務ガイド（offerboxapp.com/guide/）';
-const DISCLAIMER = `この記事は、${COMPANY}が新卒採用の実務向けに考え方をまとめた解説です。特定の企業の事例や、年によって変動する統計値は扱っていません。制度・採用スケジュール・各サービスの仕様は変わりますので、実際の判断にあたっては一次情報をご確認ください。`;
+const DISCLAIMER = `この記事は、${COMPANY}が新卒採用の実務向けに考え方をまとめた解説です。本文に出てくる会社や人、金額などの例は、断りがない限り架空のものです。制度・採用スケジュール・各サービスの仕様は、本文に記した時点のものです。変わることがありますので、実際の判断にあたっては一次情報をご確認ください。`;
 const CSS = `/* /guide/assets/guide.css … 生成物。tools/guide/build.mjs が原本。基本は /media/assets/media.css */
 .body blockquote.rei{margin:1.2em 0 1.8em;padding:1.1rem 1.3rem;border:1px solid #cfe0e4;border-left:4px solid #0B6C7F;border-radius:0 10px 10px 0;background:#f5fafb;color:#24292F}
 .body blockquote.rei p{margin:0 0 .9em}
@@ -24,6 +24,10 @@ const CSS = `/* /guide/assets/guide.css … 生成物。tools/guide/build.mjs �
 .gcat span{display:block;font-size:.84rem;line-height:1.7;color:#454e59}
 .gsec{font-size:1.2rem;margin:1.8em 0 .7em;color:#17262B}
 .gcover{display:block;width:100%;height:auto;aspect-ratio:1200/630;border-radius:12px;margin:12px 0 18px;background:#eef8fb}
+.refs{margin:2.2em 0 1.2em;padding:1rem 1.2rem;border:1px solid var(--line);border-radius:10px;background:#fafbfc}
+.refs .refs__t{margin:0 0 .5em;padding:0;border:0;background:none;font-size:1rem;color:#17262B}
+.refs ul{margin:0;padding-left:1.2em}
+.refs li{margin:.35em 0;font-size:.88rem;line-height:1.7;overflow-wrap:anywhere}
 .art-list a.has-thumb{display:grid;grid-template-columns:168px minmax(0,1fr);gap:14px;align-items:start}
 .art-thumb{display:block;width:100%;height:auto;aspect-ratio:1200/630;border-radius:8px;background:#eef8fb}
 @media (max-width:560px){.art-list a.has-thumb{grid-template-columns:112px minmax(0,1fr);gap:10px}}
@@ -45,14 +49,21 @@ const jpDate = (s) => `${s.slice(0, 4)}/${Number(s.slice(5, 7))}/${Number(s.slic
 const og = (k) => `/media/img/og/guide-${k}.jpg`;
 const catUrl = (k) => `/guide/${k}/`;
 // 記事ごとの画像（1200×630 WebP）。content-expansion/tools/article-art で作り guide/assets/cover/{slug}.webp に置く。無い記事は従来どおり（分類の共通OGP・画像なし）
+const eyeOf = (slug) => (existsSync(resolve(OUT, 'assets/eye', `${slug}.webp`)) ? `/guide/assets/eye/${slug}.webp` : null); // 一覧用（短い言葉）
 const coverOf = (slug) => (existsSync(resolve(OUT, 'assets/cover', `${slug}.webp`)) ? `/guide/assets/cover/${slug}.webp` : null);
 
 /* ---------- 読み込み ---------- */
+// sources: [{"t":"資料名","u":"https://…"}]
+function sourcesOf(a) {
+  if (!a.fm.sources) return [];
+  try { return JSON.parse(a.fm.sources).filter((s) => s.t && /^https:\/\//.test(s.u)); } catch { throw new Error(`[guide] sources が読めません: ${a.file}`); }
+}
+const sourcesHtml = (l) => (l.length ? `<div class="refs"><h2 class="refs__t">参考資料</h2><ul>${l.map((s) => `<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join('')}</ul></div>` : '');
 const ORDER = new Map(Object.keys(GROUPS).map((k, i) => [k, i]));
 const arts = loadAll().map((a) => {
   const p = place(a.slug);
   if (!a.fm || !p) throw new Error(`[guide] 原稿が読めません: ${a.file}（先に check.mjs を通す）`);
-  return { slug: a.slug, title: a.fm.title, desc: a.fm.description, pubDate: a.fm.pubDate, updated: a.fm.updated || a.fm.pubDate, ...p, ...render(a.body) };
+  return { slug: a.slug, title: a.fm.title, desc: a.fm.description, pubDate: a.fm.pubDate, updated: a.fm.updated || a.fm.pubDate, sources: sourcesOf(a), ...p, ...render(a.body) };
 }).sort((a, b) => ORDER.get(a.prefix) - ORDER.get(b.prefix) || a.slug.localeCompare(b.slug));
 const n = (x) => x.toLocaleString('en-US');
 const groupBy = (list, f) => { const m = new Map(); for (const x of list) { if (!m.has(f(x))) m.set(f(x), []); m.get(f(x)).push(x); } return m; };
@@ -61,7 +72,7 @@ const liveCats = CATS.filter((c) => byCat.has(c.key));
 
 const acard = (a) => {
   const txt = `<span class="art-title">${esc(a.title)}</span><span class="art-desc">${esc(a.desc)}</span><span class="art-meta"><span class="tag">${esc(CAT_BY_KEY.get(a.catKey).name)}</span><span class="theme">${esc(a.target)}</span></span>`;
-  const cv = coverOf(a.slug);
+  const cv = eyeOf(a.slug) || coverOf(a.slug);
   return cv ? `<li><a class="has-thumb" href="${artUrl(a.slug)}"><img class="art-thumb" src="${cv}" alt="" width="1200" height="630" loading="lazy" decoding="async"><span>${txt}</span></a></li>` : `<li><a href="${artUrl(a.slug)}">${txt}</a></li>`;
 };
 const titles = (list) => `<ul class="alllist">${list.map((a) => `<li><a href="${artUrl(a.slug)}">${esc(a.title)}</a></li>`).join('')}</ul>`;
@@ -86,7 +97,7 @@ for (const a of arts) {
   ${articleCrumb(crumbs)}
   <h1>${esc(a.title)}</h1>
   <p class="meta"><a class="meta-hub" href="${catUrl(c.key)}${c.by ? '#' + a.prefix : ''}">${esc(c.by ? a.target : c.name)}</a>${c.by ? `<a class="meta-theme" href="${catUrl(c.key)}">${esc(c.name)}</a>` : ''}
-    <span class="meta-date">公開日 ${jpDate(a.pubDate)}</span></p>
+    <span class="meta-date">公開日 ${jpDate(a.pubDate)}${a.updated > a.pubDate ? `／更新日 ${jpDate(a.updated)}` : ''}</span></p>
   ${cover ? `<img class="gcover" src="${cover}" alt="" width="1200" height="630" decoding="async" fetchpriority="high">` : ''}
   <div class="body">
 ${a.lead}
@@ -95,6 +106,7 @@ ${a.lead}
   <div class="body">
 ${a.html}
   </div>
+  ${sourcesHtml(a.sources)}
   <div class="sources"><strong>この記事について</strong><p>${esc(DISCLAIMER)}</p><p class="lic">株式会社エージェントベスト／有料職業紹介事業 許可番号 13-ユ-316964</p></div>
   ${form}
   ${shareHtml(SITE + artUrl(a.slug), a.title)}
