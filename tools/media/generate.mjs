@@ -225,6 +225,8 @@ const catUrl = (g) => `/media/category/${g}/`;
 // アイキャッチ・OGP画像。パスと描画内容を image-specs.json に積み、images.mjs が PNG にする
 const imgSpecs = [];
 const artImg = (a) => `/media/img/${a.slug}.jpg`;
+// 一覧用の画像（短い言葉）。記事の上のカバー（artImg）とは別の絵。無い記事はカバーを使う
+const eyeImg = (a) => (existsSync(resolve(ROOT, 'media/img/eye', `${a.slug}.webp`)) ? `/media/img/eye/${a.slug}.webp` : artImg(a));
 const ogImg = (name) => `/media/img/og/${name}.jpg`;
 const addImg = (url, spec) => { imgSpecs.push({ path: url.slice(1), ...spec }); return url; };
 
@@ -249,7 +251,7 @@ const hubCard = (h) => `<a class="hubcard" href="${hubUrl(h.slug)}"><span class=
 /* ---------- ポータル風の部品（2026-11-14） ----------
  * サムネイルは記事のアイキャッチ（/media/img/{slug}.jpg、images.mjs が作る 1200×630）をそのまま使う。
  * ⚠ アクセス数のデータは無いので「人気」「ランキング」「よく読まれている」とは書かない。 */
-const thumb = (a) => `<img class="thumb" src="${artImg(a)}" alt="" width="1200" height="630" loading="lazy" decoding="async">`;
+const thumb = (a) => `<img class="thumb" src="${eyeImg(a)}" alt="" width="1200" height="630" loading="lazy" decoding="async">`;
 // カード（lg＝注目の大きいカード、md＝グリッド、sm＝横並びの小さいカード）
 const pcard = (a, size = 'md') => `<li class="pcard pcard--${size}"><a href="${artUrl(a)}">
       <span class="pcard__img">${thumb(a)}</span>
@@ -266,7 +268,7 @@ const groupCount = (k) => articles.filter((a) => a.group === k).length;
 const sideCats = (active = '') => `<ul class="side-cats">${GROUPS.map((g) =>
   `<li><a href="${catUrl(g.key)}"${g.key === active ? ' class="on"' : ''}><span>${esc(g.label)}</span><span class="n">${groupCount(g.key)}</span></a></li>`).join('')}</ul>`;
 
-const DISCLAIMER =`この記事は、${'株式会社エージェントベスト'}が新卒採用の支援で得た知見をもとに構成した実務向けの解説です。特定の企業の事例や、年によって変動する統計値は扱っていません。制度・市況・各サービスの仕様は変わりますので、実際の判断にあたっては一次情報をご確認ください。`;
+const DISCLAIMER = `この記事は、${'株式会社エージェントベスト'}が新卒採用の実務向けに考え方をまとめた解説です。本文に出てくる会社や人、金額などの例は、断りがない限り架空のものです。制度・採用スケジュール・各サービスの仕様は、本文に記した時点のものです。変わることがありますので、実際の判断にあたっては一次情報をご確認ください。`;
 
 /* ---------- 記事ページ ---------- */
 let bodies = [];
@@ -320,7 +322,7 @@ for (const a of articles) {
     description: a.desc,
     inLanguage: 'ja',
     datePublished: a.pubDate,
-    dateModified: a.imported ? '2026-10-16' : a.pubDate,
+    dateModified: a.imported ? (a.imported.updated || '2026-10-16') : a.pubDate,
     mainEntityOfPage: { '@type': 'WebPage', '@id': SITE + artUrl(a) },
     url: SITE + artUrl(a),
     author: AUTHOR_LD,
@@ -357,7 +359,8 @@ for (const a of articles) {
   <h1>${esc(a.title)}</h1>
   <p class="meta">
     <a class="meta-hub" href="${hubUrl(a.hub)}">${esc(a.hubLabel)}</a><a class="meta-theme" href="${catUrl(a.group)}">${esc(GROUP_LABEL[a.group])}</a>
-    <span class="meta-date">公開日 ${jpDate(a.pubDate)}</span>
+    <span class="meta-date">公開日 ${jpDate(a.pubDate)}</span>${imp && imp.updated ? `
+    <span class="meta-date">更新日 ${jpDate(imp.updated)}</span>` : ''}
   </p>
   ${imp ? '' : `<p class="lead-box">${esc(a.lead)}</p>`}
   ${toc}
@@ -396,7 +399,7 @@ ${stickyCta(a)}`;
     desc: a.desc,
     canonical: SITE + artUrl(a),
     ogType: 'article',
-    ogImage: addImg(artImg(a), { title: a.title, tag: a.hubLabel, groupLabel: GROUP_LABEL[a.group], group: a.group }),
+    ogImage: addImg(artImg(a), { ...(imp && imp.updated ? { art: true } : {}), title: a.title, tag: a.hubLabel, groupLabel: GROUP_LABEL[a.group], group: a.group }),
     extraJsonLd: [breadcrumbLd(crumbs), articleLd, faqLd],
   }, body));
 }
@@ -768,7 +771,7 @@ write('media/assets/media.js', JS);
     ...GROUPS.map((g) => ({ loc: `${SITE}/media/all/${g.key}/`, pri: '0.5' })),
     ...GROUPS.map((g) => ({ loc: SITE + catUrl(g.key), pri: '0.8' })),
     ...HUBS.map((h) => ({ loc: SITE + hubUrl(h.slug), pri: '0.7' })),
-    ...articles.map((a) => ({ loc: SITE + artUrl(a), pri: '0.6', lastmod: a.pubDate })),
+    ...articles.map((a) => ({ loc: SITE + artUrl(a), pri: '0.6', lastmod: (a.imported && a.imported.updated) || a.pubDate })),
   ];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

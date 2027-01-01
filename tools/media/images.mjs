@@ -158,7 +158,8 @@ const hashOf = (spec) => createHash('sha1').update(JSON.stringify([TEMPLATE_VERS
 // --only <文字列> でパスに含むものだけ描く（見た目の確認用。削除は行わない）
 const onlyIdx = process.argv.indexOf('--only');
 const only = onlyIdx > 0 ? process.argv[onlyIdx + 1] : '';
-const todo = specs.filter((sp) => (!only || sp.path.includes(only))
+// art: true のカバーは tools/images-media.py（執筆側）で描いてあるので、ここでは描かない・消さない
+const todo = specs.filter((sp) => !sp.art && (!only || sp.path.includes(only))
   && (only || hashes[sp.path] !== hashOf(sp) || !existsSync(resolve(ROOT, sp.path))));
 
 let drawn = 0;

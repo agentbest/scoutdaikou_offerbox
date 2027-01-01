@@ -5,20 +5,21 @@
 // ⚠ ハブを増やしたら articles の本数も見直すこと（合計が2,000本になるようにしている）。
 
 import { PREFECTURES, BLOCKS } from './prefectures.mjs';
+import { HUB_NOTES } from './hub-notes.mjs';
 
 /** グループ（メディアトップの大見出し） */
 export const GROUPS = [
   {
     key: 'area', label: 'エリアから探す',
-    lead: '都道府県ごとに、産業の構造と学生の動きを踏まえた採用の考え方をまとめています。',
+    lead: '都道府県ごとに、地元の仕事や通勤、季節の予定に合わせた新卒採用の進め方をまとめています。',
   },
   {
     key: 'industry', label: '業種から探す',
-    lead: '同じ中小・中堅企業でも、業種が違えば競合も口説き方も変わります。業種別の勘所をまとめています。',
+    lead: '業種ごとに、仕事の見せ方、募集要項の書き方、選考や受け入れの組み方をまとめています。',
   },
   {
     key: 'issue', label: '採用の課題から探す',
-    lead: '母集団・内定辞退・採用単価など、現場でいちばん相談の多いテーマを課題ごとに整理しています。',
+    lead: '母集団・内定辞退・採用単価など、新卒採用でつまずきやすいテーマを課題ごとに整理しています。',
   },
   {
     key: 'dr', label: 'ダイレクトリクルーティング・OfferBox',
@@ -185,7 +186,7 @@ const THEME_HUBS = [
   { slug: 'wage-gap', label: '地方と都市の賃金差', note: '額面ではなく可処分所得と生活コストで比べれば、見え方は変わる。ただし比較の材料はこちらが用意しないと伝わらない。' },
 ].map((h) => ({ ...h, group: 'theme', subject: h.label, articles: 8 }));
 
-export const HUBS = [...AREA_HUBS, ...INDUSTRY_HUBS, ...DR_HUBS, ...ISSUE_HUBS, ...THEME_HUBS];
+export const HUBS = [...AREA_HUBS, ...INDUSTRY_HUBS, ...DR_HUBS, ...ISSUE_HUBS, ...THEME_HUBS].map((h) => ({ ...h, note: HUB_NOTES[h.slug] || h.note }));
 export const HUB_BY_SLUG = new Map(HUBS.map((h) => [h.slug, h]));
 export const GROUP_LABEL = Object.fromEntries(GROUPS.map((g) => [g.key, g.label]));
 export { BLOCKS };
